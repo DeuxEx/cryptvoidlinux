@@ -20,31 +20,16 @@ mkdir -p custom-overlay/usr/local/bin
 cp ../automated_install.sh custom-overlay/usr/local/bin/
 chmod +x custom-overlay/usr/local/bin/automated_install.sh
 
-#3. Build the Custom ISO
-# -a x86_64: Sets the architecture (use x86_64-musl if you want musl libc).
-# -b base: Includes the base system and Void's standard utilities.
-# -p "...": Lists every package you want pre-installed on the live USB.
-# -S "...": Enables runit services in the live environment (e.g., NetworkManager or dhcpcd).
-# -I ./custom-overlay: Injects your executable script and custom files.
+
 
 chmod +x mklive.sh
 
-#sudo ./mkiso.sh \
-#  -a x86_64 \
-#  -b base \
-#  -p "vim git neovim firefox sway vsv kitty NetworkManager grub-x86_64-efi" \
-#  -S "NetworkManager" \
-#  -I ./custom-overlay \
-#  -o void-custom.iso
+sudo ./mklive.sh -a x86_64 -b base-system \
+  -p "vim git neovim firefox sway vsv kitty NetworkManager grub-x86_64-efi" \
+  -S "NetworkManager" \
+  -I ./custom-overlay \
+  -o void-custom.iso
 
-
-sudo ./mklive.sh \
--a x86_64 \
--b base \
--p "vim git neovim firefox sway vsv kitty NetworkManager grub-x86_64-efi" \
--S "NetworkManager" \
--I ./custom-overlay \
--o void-custom.iso
 
 # -a <arch>          Set XBPS_ARCH in the ISO image
 # -b <system-pkg>    Set an alternative base package (default: base-system)
