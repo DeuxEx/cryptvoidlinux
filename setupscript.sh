@@ -14,9 +14,11 @@ mkdir -p custom-overlay/usr/local/bin
 
 #automated_install.sh
 
-cp /path/to/your/my-install.sh custom-overlay/usr/local/bin/my-install
-chmod +x custom-overlay/usr/local/bin/my-install
+#cp /path/to/your/my-install.sh custom-overlay/usr/local/bin/my-install
+#chmod +x custom-overlay/usr/local/bin/my-install
 
+cp ../automated_install.sh custom-overlay/usr/local/bin/
+chmod +x custom-overlay/usr/local/bin/automated_install.sh
 
 #3. Build the Custom ISO
 # -a x86_64: Sets the architecture (use x86_64-musl if you want musl libc).
@@ -25,14 +27,55 @@ chmod +x custom-overlay/usr/local/bin/my-install
 # -S "...": Enables runit services in the live environment (e.g., NetworkManager or dhcpcd).
 # -I ./custom-overlay: Injects your executable script and custom files.
 
+chmod +x mkiso.sh
 
-sudo ./mkiso.sh \
-  -a x86_64 \
-  -b base \
-  -p "vim git neovim firefox sway vsv kitty NetworkManager grub-x86_64-efi" \
-  -S "NetworkManager" \
-  -I ./custom-overlay \
-  -o void-custom.iso
+#sudo ./mkiso.sh \
+#  -a x86_64 \
+#  -b base \
+#  -p "vim git neovim firefox sway vsv kitty NetworkManager grub-x86_64-efi" \
+#  -S "NetworkManager" \
+#  -I ./custom-overlay \
+#  -o void-custom.iso
+
+
+sudo ./mklive.sh \
+# -a <arch>          Set XBPS_ARCH in the ISO image
+-a x86_64 \
+# -b <system-pkg>    Set an alternative base package (default: base-system)
+-b base \
+# -p "<pkg> ..."     Install additional packages in the ISO image
+-p "vim git neovim firefox sway vsv kitty NetworkManager grub-x86_64-efi" \
+# -S "<service> ..." Enable services in the ISO image
+-S "NetworkManager" \
+# -I <includedir>    Include directory structure under given path in the ROOTFS
+-I ./custom-overlay \
+# -o <file>          Output file name for the ISO image (default: automatic)
+-o void-custom.iso
+# -r <repo>               Use this XBPS repository. May be specified multiple times
+# -c <cachedir>           Use this XBPS cache directory (default: ./xbps-cachedir-<arch>)
+# -H <host_cachedir>      Use this Host XBPS cache directory (default: ./xbps-cachedir-<host_arch>)
+# -k <keymap>             Default keymap to use (default: us)
+# -l <locale>             Default locale to use (default: en_US.UTF-8)
+# -i <lz4|gzip|bzip2|xz>  Compression type for the initramfs image (default: xz)
+# -s <gzip|lzo|xz>        Compression type for the squashfs image (default: xz)
+# -g "<pkg> ..."          Ignore packages when building the ISO image
+# -e <shell>              Default shell of the root user (must be absolute path).
+#                         Set the live.shell kernel argument to change the default shell of anon.
+# -C "<arg> ..."          Add additional kernel command line arguments
+# -P "<platform> ..."     Platforms to enable for aarch64 EFI ISO images (available: pinebookpro, x13s)
+# -T <title>              Modify the bootloader title (default: Void Linux)
+# -v linux<version>       Install a custom Linux version on ISO image (default: linux metapackage).
+#                         Also accepts linux metapackages (linux-mainline, linux-lts).
+# -x <script>             Path to a postsetup script to run before generating the initramfs
+#                          (receives the path to the ROOTFS as an argument)
+# -K                      Do not remove builddir
+# -h                      Show this help and exit
+# -V                      Show version and exit
+
+
+
+
+
 
 
 #4. Write the ISO to a USB Drive
