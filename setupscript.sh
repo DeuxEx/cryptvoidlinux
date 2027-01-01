@@ -12,6 +12,8 @@ mkdir -p custom-overlay/usr/local/bin
 
 #Place your installation script inside custom-overlay/usr/local/bin/ so it is immediately available in the live environment's $PATH:
 
+#automated_install.sh
+
 cp /path/to/your/my-install.sh custom-overlay/usr/local/bin/my-install
 chmod +x custom-overlay/usr/local/bin/my-install
 
