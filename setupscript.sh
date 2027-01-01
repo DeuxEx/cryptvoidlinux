@@ -39,18 +39,19 @@ chmod +x mkiso.sh
 
 
 sudo ./mklive.sh \
-# -a <arch>          Set XBPS_ARCH in the ISO image
 -a x86_64 \
-# -b <system-pkg>    Set an alternative base package (default: base-system)
 -b base \
-# -p "<pkg> ..."     Install additional packages in the ISO image
 -p "vim git neovim firefox sway vsv kitty NetworkManager grub-x86_64-efi" \
-# -S "<service> ..." Enable services in the ISO image
 -S "NetworkManager" \
-# -I <includedir>    Include directory structure under given path in the ROOTFS
 -I ./custom-overlay \
-# -o <file>          Output file name for the ISO image (default: automatic)
 -o void-custom.iso
+
+# -a <arch>          Set XBPS_ARCH in the ISO image
+# -b <system-pkg>    Set an alternative base package (default: base-system)
+# -p "<pkg> ..."     Install additional packages in the ISO image
+# -S "<service> ..." Enable services in the ISO image
+# -I <includedir>    Include directory structure under given path in the ROOTFS
+# -o <file>          Output file name for the ISO image (default: automatic)
 # -r <repo>               Use this XBPS repository. May be specified multiple times
 # -c <cachedir>           Use this XBPS cache directory (default: ./xbps-cachedir-<arch>)
 # -H <host_cachedir>      Use this Host XBPS cache directory (default: ./xbps-cachedir-<host_arch>)
