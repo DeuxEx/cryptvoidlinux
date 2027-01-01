@@ -1,16 +1,17 @@
 #!/bin/bash
-# Avbryt skriptet direkt om något kommando misslyckas
+
+#Abort if a command files
 set -e
 
 
-# Sätt svensk tangentbordslayout direkt för installationsmiljön
+#Set swedish keymap for the install environment
 loadkeys se-latin1 2>/dev/null || loadkeys sv-latin1 2>/dev/null || true
 
 
 echo "=== Automatisk installation av Void Linux (NVMe + 1GB EFI + LUKS) ==="
 
 
-# Hjälpfunktion för att hämta, visa och godkänna lösenord
+#Function for get, view and approve passwords
 ask_password() {
     local prompt_text="$1"
     local var_name="$2"
@@ -41,7 +42,7 @@ ask_password() {
 
 
 
-# 1. Samla in information från användaren
+#1. Gather information from user
 read -p "NVMe-disk [/dev/nvme0n1]: " DISK
 DISK="${DISK:-/dev/nvme0n1}"
 
@@ -63,7 +64,7 @@ ask_password "The password for user ($USERNAME)" USER_PASS
 
 
 
-# 2. Sätt partitionsnamn för NVMe
+#2. Set partitioname for NVMe
 PART_EFI="${DISK}p1"
 PART_ROOT="${DISK}p2"
 
@@ -77,7 +78,7 @@ fi
 
 
 
-# 3. Partitionera disken (1GB EFI, resten Root)
+#3. Partition the disk (1GB EFI, rest root)
 echo "--> Creating partition table on $DISK..."
 wipefs -af "$DISK"
 parted -s "$DISK" mklabel gpt
@@ -87,14 +88,14 @@ parted -s "$DISK" mkpart primary 1025MiB 100%
 
 
 
-# 4. Kryptera root-partitionen med LUKS2
+#4. Crypt the root partition with LUKS2
 echo "--> Crypting $PART_ROOT..."
 printf "%s" "$LUKS_PASS" | cryptsetup luksFormat --type luks2 -q "$PART_ROOT" -
 printf "%s" "$LUKS_PASS" | cryptsetup open "$PART_ROOT" cryptroot -
 
 
 
-# 5. Formatera och montera filsystem
+#5. Format and Mount the filesystem
 echo "--> Formats and mounts..."
 mkfs.vfat -F32 "$PART_EFI"
 mkfs.ext4 -F /dev/mapper/cryptroot
@@ -105,10 +106,11 @@ mount "$PART_EFI" /mnt/boot/efi
 
 
 
-# 6. Installera Void Linux bassystem (glibc)
+#6. Install void linux base (glibc)
 echo "--> Installing base system..."
 REPO="https://voidlinux.org"
 ARCH="x86_64"
+
 
 mkdir -p /mnt/var/db/xbps/keys
 cp /var/db/xbps/keys/* /mnt/var/db/xbps/keys/
@@ -117,14 +119,14 @@ XBPS_ARCH=$ARCH xbps-install -Sy -r /mnt -R "$REPO" base-system cryptsetup grub-
 
 
 
-# 7. Förbered och kör konfiguration inuti chroot
+#7. Prepare and configure chroot
 echo "--> Configuring the system..."
 UUID_ROOT=$(blkid -s UUID -o value "$PART_ROOT")
 UUID_EFI=$(blkid -s UUID -o value "$PART_EFI")
 
 
 
-# Skapa fstab
+#8 Create fstab
 cat <<EOF > /mnt/etc/fstab
 /dev/mapper/cryptroot / ext4 defaults 0 1
 UUID=$UUID_EFI /boot/efi vfat defaults 0 2
@@ -133,7 +135,7 @@ EOF
 
 
 
-# Skapa ett internt skript som körs inuti det nya systemet
+#9 Create an internal script inside the new system
 cat <<EOF > /mnt/setup-chroot.sh
 #!/bin/bash
 set -e
@@ -141,7 +143,7 @@ set -e
 echo "$HOSTNAME" > /etc/hostname
 
 
-# Sätt tidszon och språk (anpassat för Sverige)
+#10 Set timezone and language (for Sweden)
 ln -sf /usr/share/zoneinfo/Europe/Stockholm /etc/localtime
 echo "KEYMAP=se-latin1" >> /etc/rc.conf
 echo "sv_SE.UTF-8 UTF-8" >> /etc/default/libc-locales
@@ -149,7 +151,7 @@ xbps-reconfigure -f glibc-locales
 
 
 
-# Sätt root-lösenord och skapa användare med respektive lösenord
+#11 Set root password and create user with the passwords
 printf "root:%s\n" "\$CHROOT_ROOT_PASS" | chpasswd
 useradd -m -G wheel,storage,video,audio -s /bin/bash "$USERNAME"
 printf "%s:%s\n" "$USERNAME" "\$CHROOT_USER_PASS" | chpasswd
@@ -157,17 +159,16 @@ sed -i 's/# %wheel ALL=(ALL:ALL) ALL/%wheel ALL=(ALL:ALL) ALL/' /etc/sudoers
 
 
 
-# Konfigurera GRUB för att låsa upp krypteringen vid boot
+#12 Configure GRUB to handle decryption at boottime
 echo "GRUB_ENABLE_CRYPTODISK=y" >> /etc/default/grub
 sed -i "s|GRUB_CMDLINE_LINUX_DEFAULT=\"|GRUB_CMDLINE_LINUX_DEFAULT=\"rd.luks.uuid=$UUID_ROOT |" /etc/default/grub
-
 
 grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id="Void"
 xbps-reconfigure -fa
 
 
 
-# Aktivera grundläggande tjänster (dhcpcd för nätverk)
+#13 Activate base services (dhcpcd for network)
 ln -s /etc/sv/dhcpcd /etc/runit/runsvdir/default/
 EOF
 
@@ -176,17 +177,15 @@ chmod +x /mnt/setup-chroot.sh
 
 
 
-# Skicka med lösenorden som miljövariabler in i chroot
+#14 Send the passwords as environment in chroot
 CHROOT_ROOT_PASS="$ROOT_PASS" CHROOT_USER_PASS="$USER_PASS" xchroot /mnt /setup-chroot.sh
 
 
 
-# 8. Städa upp och rensa variabler
+#15 Clean up environment variables
 unset LUKS_PASS ROOT_PASS USER_PASS
 rm /mnt/setup-chroot.sh
 umount -R /mnt
 cryptsetup close cryptroot
 
 echo "=== Installation complete! You can now reboot. ==="
-
-
