@@ -2,7 +2,7 @@
 #1. Prepare Your Build Environment
 
 sudo xbps-install -Sy git bash xbps syslinux dosfstools xorriso squashfs-tools liblz4
-git clone https://github.com/void-linux/void-mklive
+git clone https://github.com/void-linux/void-mklive.git
 cd void-mklive
 
 
