@@ -27,7 +27,7 @@ chmod +x custom-overlay/usr/local/bin/automated_install.sh
 # -S "...": Enables runit services in the live environment (e.g., NetworkManager or dhcpcd).
 # -I ./custom-overlay: Injects your executable script and custom files.
 
-chmod +x mkiso.sh
+chmod +x mklive.sh
 
 #sudo ./mkiso.sh \
 #  -a x86_64 \
