@@ -10,8 +10,8 @@ It also lets you inject custom files and executable scripts straight into the li
 #clone
 git clone https://github.com/DeuxEx/cryptvoidlinux.git
 
-#change authenicate way from https to ssh
-git remote set-url origin git@github.com:deuxex/cryptvoidlinux.git
+#change authenicate way from https to ssh<br>
+git remote set-url origin git@github.com:deuxex/cryptvoidlinux.git<br>
 
 git add .<br>
 git config --global user.email "mail"<br>
