@@ -13,8 +13,8 @@ git clone https://github.com/DeuxEx/cryptvoidlinux.git
 #change authenicate way from https to ssh
 git remote set-url origin git@github.com:deuxex/cryptvoidlinux.git
 
-git add .
-git config --global user.email "mail"
-git config --global user.name "user"
-git commit -m "customized script"
-git push
+git add .<br>
+git config --global user.email "mail"<br>
+git config --global user.name "user"<br>
+git commit -m "customized script"<br>
+git push<br>
