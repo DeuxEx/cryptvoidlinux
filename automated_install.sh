@@ -43,6 +43,8 @@ ask_password() {
 
 
 #1. Gather information from user
+lsblk
+
 read -p "NVMe-disk [/dev/nvme0n1]: " DISK
 DISK="${DISK:-/dev/nvme0n1}"
 
