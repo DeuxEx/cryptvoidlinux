@@ -7,4 +7,14 @@ Because Void is a rolling release, void-mklive pulls the latest packages directl
 It also lets you inject custom files and executable scripts straight into the live ISO's root filesystem.
 <p></p>
 
+#clone
 git clone https://github.com/DeuxEx/cryptvoidlinux.git
+
+#change authenicate way from https to ssh
+git remote set-url origin git@github.com:deuxex/cryptvoidlinux.git
+
+git add .
+git config --global user.email "mail"
+git config --global user.name "user"
+git commit -m "customized script"
+git push
